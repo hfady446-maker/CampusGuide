@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campus Information | CampusGuide</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav><a href="index.html">Home</a><a href="map.html">Map</a><a href="rooms.html">Rooms</a><a href="facilities.html">Facilities</a><a href="route.html">Route</a><a href="info.html" class="on">Info</a><a href="report.html">Report</a></nav>
+<main>
+<a class="back" href="index.html">← Home</a>
+<h1>Campus Information</h1>
+<input id="q" placeholder="Search building...">
+<p><button data-t="Building">Buildings</button> <button data-t="Facility">Facilities</button> <button data-t="Gate">Gates</button></p>
+<div id="list"></div>
+</main>
+<script src="data.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const all = [...places.filter(p => p.type !== "Facility"), ...facilities.map(f => ({ ...f, type: "Facility" }))];
+function show(list) {
+  $("list").innerHTML = list.length ? list.map(x => `<details class="card"><summary>${x.name}</summary>${x.about || "Information is not available"}<br>${x.where || ""}${x.type === "Facility" ? "<br>Hours: " + (x.hours || "Hours not available") : ""}</details>`).join("") : "<p>Information is not available. Select a valid building or facility.</p>";
+}
+document.querySelectorAll("[data-t]").forEach(b => b.onclick = () => show(all.filter(x => x.type === b.dataset.t)));
+const search = () => show(all.filter(x => x.name.toLowerCase().includes($("q").value.trim().toLowerCase())));
+$("q").oninput = search;
+$("q").value = new URLSearchParams(location.search).get("q") || "";
+search();
+</script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campus Guide | CampusGuide</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav><a href="index.html" class="on">Home</a><a href="map.html">Map</a><a href="rooms.html">Rooms</a><a href="facilities.html">Facilities</a><a href="route.html">Route</a><a href="info.html">Info</a><a href="report.html">Report</a></nav>
+<main>
+
+<h1>Campus Guide</h1>
+<p>Welcome to Campus Guide</p>
+<form action="info.html"><input name="q" placeholder="Search campus..." required><button>Search</button></form>
+<div class="tiles"><a href="map.html">📍<br>Campus Map</a><a href="rooms.html">🏠<br>Room Finder</a><a href="facilities.html">🖨️<br>Facility Finder</a><a href="route.html">🗺️<br>Route Planner</a><a href="info.html">ℹ️<br>Campus Info</a><a href="report.html">⚠️<br>Report Issue</a></div>
+<p class="card" id="weather">Loading campus weather...</p>
+</main>
+<footer>CampusGuide, Team 8</footer>
+<script src="data.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+fetch("https://api.open-meteo.com/v1/forecast?latitude=30.0&longitude=31.7&current=temperature_2m,wind_speed_10m")
+  .then(r => { if (!r.ok) throw new Error(); return r.json(); })
+  .then(d => $("weather").textContent = `Campus weather now: ${d.current.temperature_2m} °C, wind ${d.current.wind_speed_10m} km/h`)
+  .catch(() => $("weather").textContent = "Weather is not available right now.");
+</script>
+</body>
+</html>

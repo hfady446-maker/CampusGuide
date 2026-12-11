@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campus Map | CampusGuide</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav><a href="index.html">Home</a><a href="map.html" class="on">Map</a><a href="rooms.html">Rooms</a><a href="facilities.html">Facilities</a><a href="route.html">Route</a><a href="info.html">Info</a><a href="report.html">Report</a></nav>
+<main>
+<a class="back" href="index.html">← Home</a>
+<h1>Campus Map</h1>
+<form id="f"><input id="q" placeholder="Search location..."><button>Search</button></form>
+<div id="results"></div><p class="card" id="msg">Select a marker.</p>
+<button id="in">+</button> <button id="out">−</button>
+<div class="scroll"><div id="map"></div></div>
+</main>
+<script src="data.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+let zoom = 1;
+function select(p) {
+  document.querySelectorAll(".pin").forEach(b => b.classList.toggle("on", b.textContent === p.id));
+  $("msg").textContent = `${p.name}: ${p.about}`;
+}
+if (typeof places === "undefined") {
+  $("map").textContent = "Map data could not be loaded.";
+} else {
+  places.forEach(p => {
+    const b = document.createElement("button");
+    b.className = "pin"; b.textContent = p.id;
+    b.style.left = p.x + "%"; b.style.top = p.y + "%";
+    b.onclick = () => select(p);
+    $("map").append(b);
+  });
+  const wanted = places.find(p => p.id === new URLSearchParams(location.search).get("b"));
+  if (wanted) select(wanted);
+}
+$("f").onsubmit = e => {
+  e.preventDefault();
+  const q = $("q").value.trim().toLowerCase();
+  $("results").innerHTML = "";
+  if (!q) return $("msg").textContent = "Please enter a search term.";
+  const found = places.filter(p => p.name.toLowerCase().includes(q));
+  $("msg").textContent = found.length ? "Choose a result." : "No matching buildings found";
+  found.forEach(p => {
+    const b = document.createElement("button");
+    b.textContent = p.name; b.onclick = () => select(p);
+    $("results").append(b);
+  });
+};
+function setZoom(z) { zoom = Math.min(2, Math.max(1, z)); $("map").style.width = zoom * 100 + "%"; }
+$("in").onclick = () => setZoom(zoom + 0.25);
+$("out").onclick = () => setZoom(zoom - 0.25);
+</script>
+</body>
+</html>

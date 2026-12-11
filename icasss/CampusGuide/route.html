@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Route Planner | CampusGuide</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav><a href="index.html">Home</a><a href="map.html">Map</a><a href="rooms.html">Rooms</a><a href="facilities.html">Facilities</a><a href="route.html" class="on">Route</a><a href="info.html">Info</a><a href="report.html">Report</a></nav>
+<main>
+<a class="back" href="index.html">← Home</a>
+<h1>Route Planner</h1>
+<form id="f"><label>From<select id="a"></select></label><label>To<select id="b"></select></label>
+<button type="button" id="swap">Swap</button> <button>Find Route</button></form><div class="card" id="out">Choose two locations.</div>
+</main>
+<script src="data.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const name = id => places.find(p => p.id === id).name;
+["a", "b"].forEach(s => $(s).innerHTML = '<option value="">Select location...</option>' + places.map(p => `<option value="${p.id}">${p.name}</option>`).join(""));
+
+function shortest(start, end) {
+  const queue = [{ at: start, time: 0, path: [] }], seen = new Set();
+  while (queue.length) {
+    queue.sort((x, y) => x.time - y.time);
+    const cur = queue.shift();
+    if (cur.at === end) return cur;
+    if (seen.has(cur.at)) continue;
+    seen.add(cur.at);
+    links.forEach(([p, q, min]) => {
+      const next = p === cur.at ? q : q === cur.at ? p : null;
+      if (next) queue.push({ at: next, time: cur.time + min, path: [...cur.path, [next, min]] });
+    });
+  }
+}
+$("f").onsubmit = e => {
+  e.preventDefault();
+  const a = $("a").value, b = $("b").value;
+  if (!a || !b || a === b) return $("out").textContent = "Select two different locations.";
+  const r = shortest(a, b);
+  $("out").innerHTML = r ? `<b>${name(a)} to ${name(b)} (${r.time} min)</b><ol>` + r.path.map(([id, m]) => `<li>Walk ${m} min → ${name(id)}</li>`).join("") + "</ol>" : "No route found.";
+};
+$("swap").onclick = () => {
+  const a = $("a").value, b = $("b").value;
+  if (!a || !b) return $("out").textContent = "Select both locations first.";
+  $("a").value = b; $("b").value = a;
+  $("out").textContent = "Swapped. Press Find Route.";
+};
+</script>
+</body>
+</html>

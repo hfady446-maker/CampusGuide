@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Report an Issue | CampusGuide</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav><a href="index.html">Home</a><a href="map.html">Map</a><a href="rooms.html">Rooms</a><a href="facilities.html">Facilities</a><a href="route.html">Route</a><a href="info.html">Info</a><a href="report.html" class="on">Report</a></nav>
+<main>
+<a class="back" href="index.html">← Home</a>
+<h1>Report an Issue</h1>
+<form id="f" novalidate>
+<label>Issue type<select id="type" required><option value="">Select issue...</option><option>Incorrect information</option><option>Missing location</option><option>Accessibility / path</option></select></label>
+<label>Location (or proposed name)<input id="loc" list="names" required></label><datalist id="names"></datalist>
+<label>Description<textarea id="desc" required placeholder="Enter details..."></textarea></label>
+<label>Extra details (optional)<input id="extra"></label>
+<button>Submit</button></form><p id="msg" role="status"></p>
+</main>
+<script src="data.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+$("names").innerHTML = places.map(p => `<option value="${p.name}">`).join("");
+$("f").onsubmit = e => {
+  e.preventDefault();
+  let ok = true;
+  ["type", "loc", "desc"].forEach(id => {
+    const empty = !$(id).value.trim();
+    $(id).classList.toggle("bad", empty);
+    if (empty) ok = false;
+  });
+  if (!ok) return $("msg").textContent = "Please fill in the highlighted fields.";
+  const report = { type: $("type").value, location: $("loc").value.trim(), description: $("desc").value.trim(), extra: $("extra").value.trim() };
+  try {
+    const saved = JSON.parse(localStorage.getItem("reports") || "[]");
+    localStorage.setItem("reports", JSON.stringify([...saved, report]));
+    $("msg").textContent = "Report submitted for review.";
+    $("f").reset();
+  } catch { $("msg").textContent = "Could not save the report."; }
+};
+</script>
+</body>
+</html>

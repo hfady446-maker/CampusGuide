@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Room Finder | CampusGuide</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav><a href="index.html">Home</a><a href="map.html">Map</a><a href="rooms.html" class="on">Rooms</a><a href="facilities.html">Facilities</a><a href="route.html">Route</a><a href="info.html">Info</a><a href="report.html">Report</a></nav>
+<main>
+<a class="back" href="index.html">← Home</a>
+<h1>Room Finder</h1>
+<form id="f">
+<select id="b"><option value="">Building</option><option>A</option><option>C</option><option>S</option></select>
+<select id="fl"><option value="">Floor</option><option>1</option><option>2</option></select>
+<input id="q" placeholder="Room (e.g. A101)"><button>Search</button> <button type="reset">Clear</button></form>
+<div id="list"></div><h2>Room change updates</h2><div id="updates"></div>
+</main>
+<script src="data.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+function show(list) {
+  $("list").innerHTML = list.length ? list.map(r => `<details class="card"><summary>${r.code}</summary>Building ${r.b}, floor ${r.floor}<br><a href="map.html?b=${r.b}">View on campus map</a></details>`).join("") : "<p>No rooms found</p>";
+}
+$("f").onsubmit = e => {
+  e.preventDefault();
+  const q = $("q").value.trim().toUpperCase(), b = $("b").value, fl = $("fl").value;
+  if (!q && !b && !fl) return $("list").innerHTML = "<p>Enter a room code or choose a filter.</p>";
+  show(rooms.filter(r => r.code.includes(q) && (!b || r.b === b) && (!fl || r.floor == fl)));
+};
+$("f").onreset = () => show(rooms);
+show(rooms);
+const complete = updates.filter(u => u.course && u.from && u.to && u.start && u.end)
+  .sort((a, b) => new Date(b.start) - new Date(a.start));
+$("updates").innerHTML = complete.map(u => {
+  const state = new Date() > new Date(u.end) ? "Expired" : new Date() < new Date(u.start) ? "Upcoming" : "Current";
+  return `<p class="card">${u.course}: ${u.from} → ${u.to}<br>${new Date(u.start).toLocaleString()} (${state})</p>`;
+}).join("") || "<p>No room change updates.</p>";
+</script>
+</body>
+</html>
